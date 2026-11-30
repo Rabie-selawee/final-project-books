@@ -29,9 +29,9 @@ namespace BooksAndStationeryStore_Project.Infra.Service
             return orderRepository.GetOrderById(id);
         }
 
-        public void CreateOrder(Order order)
+        public decimal CreateOrder(Order order)
         {
-            orderRepository.CreateOrder(order);
+            return orderRepository.CreateOrder(order);
         }
 
         public void UpdateOrder(Order order)

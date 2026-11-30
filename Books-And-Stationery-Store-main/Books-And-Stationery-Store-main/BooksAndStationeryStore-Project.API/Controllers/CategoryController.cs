@@ -1,5 +1,6 @@
 ﻿using BooksAndStationeryStore_Project.Core.Models;
 using BooksAndStationeryStore_Project.Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,12 +24,14 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public void CreateCategory(Category category)
         {
             categoryService.CreateCategory(category);
         }
 
         [HttpPut]
+        [Authorize]
         [Route("Update/{id}")]
         public void UpdateCategory(Category category)
         {
@@ -36,6 +39,7 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         }
 
         [HttpDelete]
+        [Authorize]
         [Route("Delete/{id}")]
         public void DeleteCategory(int id)
         {

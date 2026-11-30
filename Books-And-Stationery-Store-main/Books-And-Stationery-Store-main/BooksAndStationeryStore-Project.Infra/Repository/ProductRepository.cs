@@ -140,6 +140,7 @@ namespace BooksAndStationeryStore_Project.Infra.Repository
             parameter.Add("bTitle", filter.bTitle, dbType: DbType.String, direction: ParameterDirection.Input);
             parameter.Add("aName", filter.aName, dbType: DbType.String, direction: ParameterDirection.Input);
             parameter.Add("cName", filter.cName, dbType: DbType.String, direction: ParameterDirection.Input);
+            parameter.Add("bIsbn", filter.bIsbn, dbType: DbType.String, direction: ParameterDirection.Input);
 
             var result = _dbContext.Connection.Query<Filter>(
                 "Book_Search_Pkg.SearchBooks",
@@ -147,6 +148,16 @@ namespace BooksAndStationeryStore_Project.Infra.Repository
                 commandType: CommandType.StoredProcedure);
 
             return result.ToList();
+        }
+
+        public List<Product> SearchProducts(ProductSearchFilter filter)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("pPublisherId", filter.PublisherId, dbType: DbType.Decimal, direction: ParameterDirection.Input);
+            parameters.Add("pYear", filter.PublicationYear, dbType: DbType.Int32, direction: ParameterDirection.Input);
+            parameters.Add("pMaxPrice", filter.MaxPrice, dbType: DbType.Decimal, direction: ParameterDirection.Input);
+            parameters.Add("pSort", filter.SortBy ?? "NAME", dbType: DbType.String, direction: ParameterDirection.Input);
+            return _dbContext.Connection.Query<Product>("PRODUCT_FILTER_PKG.SEARCH_PRODUCTS", parameters, commandType: CommandType.StoredProcedure).ToList();
         }
 
         public async Task<List<Product>> GetAllProductReviewsAsync()

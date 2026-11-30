@@ -1,5 +1,4 @@
 ﻿using BooksAndStationeryStore_Project.Core.Common;
-using Microsoft.EntityFrameworkCore.Internal;
 using Microsoft.Extensions.Configuration;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -12,10 +11,10 @@ using System.Threading.Tasks;
 
 namespace BooksAndStationeryStore_Project.Infra.Common
 {
-    public class DbContext : IDbContext
+    public class DbContext : IDbContext, IDisposable
 
     {
-        private DbConnection _connection;
+        private DbConnection? _connection;
         private readonly IConfiguration _configuration;
         public DbContext(IConfiguration configuration)
         {
@@ -27,7 +26,7 @@ namespace BooksAndStationeryStore_Project.Infra.Common
         {
             get
             {
-                if (_connection == null)
+                if (_connection is null)
                 {
                     _connection = new OracleConnection(_configuration["ConnectionStrings:DBConnectionString"]);
                     _connection.Open();
@@ -39,7 +38,11 @@ namespace BooksAndStationeryStore_Project.Infra.Common
                 }
                 return _connection;
             }
+        }
 
+        public void Dispose()
+        {
+            _connection?.Dispose();
         }
     }
 }

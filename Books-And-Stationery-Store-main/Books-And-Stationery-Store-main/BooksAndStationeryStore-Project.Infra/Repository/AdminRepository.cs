@@ -80,7 +80,7 @@ namespace BooksAndStationeryStore_Project.Infra.Repository
                 commandType: CommandType.StoredProcedure);
         }
 
-        public Admin AdminLogin(Admin admin)
+        public Admin? AdminLogin(Admin admin)
         {
             var parameters = new DynamicParameters();
             parameters.Add("User_Name", admin.Username, dbType: DbType.String, direction: ParameterDirection.Input);

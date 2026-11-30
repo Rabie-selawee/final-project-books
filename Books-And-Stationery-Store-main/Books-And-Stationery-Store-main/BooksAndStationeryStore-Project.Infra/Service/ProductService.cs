@@ -59,6 +59,10 @@ namespace BooksAndStationeryStore_Project.Infra.Service
         {
             return productRepository.Search(filter);
         }
+        public List<Product> SearchProducts(ProductSearchFilter filter)
+        {
+            return productRepository.SearchProducts(filter);
+        }
         public async Task<List<Product>> GetAllProductReviewsAsync()
         {
             return await productRepository.GetAllProductReviewsAsync();

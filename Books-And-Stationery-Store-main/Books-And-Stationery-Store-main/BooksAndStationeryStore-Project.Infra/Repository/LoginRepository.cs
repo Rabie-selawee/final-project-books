@@ -24,8 +24,6 @@ namespace BooksAndStationeryStore_Project.Infra.Repository
         {
             var p = new DynamicParameters();
             p.Add("USER_NAME", login.Username, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("PASS", login.Password, dbType: DbType.String, direction: ParameterDirection.Input);
-
             IEnumerable<Login> result = dbContext.Connection.Query<Login>("Login_Package.USER_LOGIN",p,commandType: CommandType.StoredProcedure);
 
             return result.FirstOrDefault();

@@ -1,5 +1,6 @@
 ﻿using BooksAndStationeryStore_Project.Core.Models;
 using BooksAndStationeryStore_Project.Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using BooksAndStationeryStore_Project.Infra.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -30,6 +31,7 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         }
 
         [HttpPut]
+        [Authorize]
         [Route("Update/{id}")]
         public void UpdateReview(Review review)
         {
@@ -37,6 +39,7 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         }
 
         [HttpDelete]
+        [Authorize]
         [Route("Delete/{id}")]
         public void DeleteReview(int id)
         {

@@ -1,5 +1,6 @@
 ﻿using BooksAndStationeryStore_Project.Core.Models;
 using BooksAndStationeryStore_Project.Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,18 +18,23 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         }
 
         [HttpGet]
+        [Authorize]
         public List<Order> GetAllOrders()
         {
             return orderService.GetAllOrders();
         }
 
         [HttpPost]
-        public void CreateOrder(Order order)
+        public IActionResult CreateOrder([FromBody] Order order)
         {
-            orderService.CreateOrder(order);
+            if (order.OrderItems == null || order.OrderItems.Count == 0)
+                return BadRequest(new { message = "An order must contain at least one item." });
+            var orderId = orderService.CreateOrder(order);
+            return Ok(new { orderId });
         }
 
         [HttpPut]
+        [Authorize]
         [Route("Update/{id}")]
         public void UpdateOrder(Order order)
         {
@@ -36,6 +42,7 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         }
 
         [HttpDelete]
+        [Authorize]
         [Route("Delete/{id}")]
         public void DeleteOrder(int id)
         {
@@ -43,6 +50,7 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         }
 
         [HttpGet]
+        [Authorize]
         [Route("GetById/{id}")]
         public Order GetOrderById(int id)
         {
@@ -50,6 +58,7 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         }
 
         [HttpGet]
+        [Authorize]
         [Route("GetAllOrderItems")]
         public async Task<List<Order>> GetAllOrderItems()
         {

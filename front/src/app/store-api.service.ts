@@ -29,7 +29,7 @@ export class StoreApiService {
   getReviewsForProduct(id: number): Observable<Review[]> { return this.http.get<Review[]>(`${this.base}/Review/GetByProduct/${id}`); }
   createReview(value: Partial<Review>): Observable<unknown> { return this.http.post(`${this.base}/Review`, value); }
   getOrders(): Observable<Order[]> { return this.http.get<Order[]>(`${this.base}/Order/GetAllOrderItems`); }
-  createOrder(value: Partial<Order>): Observable<unknown> { return this.http.post(`${this.base}/Order`, value); }
+  createOrder(value: Partial<Order>): Observable<{ orderId: number }> { return this.http.post<{ orderId: number }>(`${this.base}/Order`, value); }
   updateOrder(id: number, value: Partial<Order>): Observable<unknown> { return this.http.put(`${this.base}/Order/Update/${id}`, value); }
   createOrderItem(value: Partial<OrderItem>): Observable<unknown> { return this.http.post(`${this.base}/OrderItem`, value); }
   login(username: string, password: string): Observable<string> {

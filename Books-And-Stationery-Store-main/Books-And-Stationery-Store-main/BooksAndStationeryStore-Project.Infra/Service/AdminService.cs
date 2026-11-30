@@ -31,11 +31,13 @@ namespace BooksAndStationeryStore_Project.Infra.Service
 
         public void CreateAdmin(Admin admin)
         {
+            admin.PasswordHash = PasswordHashing.Hash(admin.PasswordHash);
             adminRepository.CreateAdmin(admin);
         }
 
         public void UpdateAdmin(Admin admin)
         {
+            admin.PasswordHash = PasswordHashing.Hash(admin.PasswordHash);
             adminRepository.UpdateAdmin(admin);
         }
 
@@ -44,9 +46,10 @@ namespace BooksAndStationeryStore_Project.Infra.Service
             adminRepository.DeleteAdmin(id);
         }
 
-        public Admin AdminLogin(Admin admin)
+        public Admin? AdminLogin(Admin admin)
         {
-            return adminRepository.AdminLogin(admin);
+            var stored = adminRepository.AdminLogin(admin);
+            return stored != null && PasswordHashing.Verify(admin.PasswordHash, stored.PasswordHash) ? stored : null;
         }
     }
 }

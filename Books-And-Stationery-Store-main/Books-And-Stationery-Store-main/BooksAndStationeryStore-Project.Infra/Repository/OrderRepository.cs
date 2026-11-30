@@ -8,6 +8,8 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Oracle.ManagedDataAccess.Client;
+using Oracle.ManagedDataAccess.Types;
 
 namespace BooksAndStationeryStore_Project.Infra.Repository
 {
@@ -43,20 +45,26 @@ namespace BooksAndStationeryStore_Project.Infra.Repository
         }
 
        
-        public void CreateOrder(Order order)
+        public decimal CreateOrder(Order order)
         {
-            var parameters = new DynamicParameters();
-            parameters.Add("Customer_Name", order.CustomerName, dbType: DbType.String, direction: ParameterDirection.Input);
-            parameters.Add("Phone_Number", order.PhoneNumber, dbType: DbType.String, direction: ParameterDirection.Input);
-            parameters.Add("Delivery_Address", order.DeliveryAddress, dbType: DbType.String, direction: ParameterDirection.Input);
-            parameters.Add("Order_Status", order.OrderStatus, dbType: DbType.String, direction: ParameterDirection.Input);
-            parameters.Add("Payment_Method", order.PaymentMethod, dbType: DbType.String, direction: ParameterDirection.Input);
-            parameters.Add("Total_Amount", order.TotalAmount, dbType: DbType.Decimal, direction: ParameterDirection.Input);
-
-            _dbContext.Connection.Execute(
-                "ORDER_PACKAGE.CREATEORDER",
-                parameters,
-                commandType: CommandType.StoredProcedure);
+            var items = System.Text.Json.JsonSerializer.Serialize((order.OrderItems ?? new List<OrderItem>())
+                .Select(item => new { productId = item.ProductId, quantity = item.Quantity }));
+            // The workflow package declares pItemsJson as CLOB. Dapper maps
+            // DbType.String to VARCHAR2, which causes Oracle PLS-00306.
+            using var command = (OracleCommand)_dbContext.Connection.CreateCommand();
+            command.BindByName = true;
+            command.CommandText = "ORDER_WORKFLOW_PKG.CREATEORDERWITHITEMS";
+            command.CommandType = CommandType.StoredProcedure;
+            command.Parameters.Add("pCustomerName", OracleDbType.Varchar2).Value = order.CustomerName;
+            command.Parameters.Add("pPhoneNumber", OracleDbType.Varchar2).Value = order.PhoneNumber;
+            command.Parameters.Add("pDeliveryAddress", OracleDbType.Varchar2).Value = order.DeliveryAddress;
+            command.Parameters.Add("pPaymentMethod", OracleDbType.Varchar2).Value = (object?)order.PaymentMethod ?? DBNull.Value;
+            command.Parameters.Add("pItemsJson", OracleDbType.Clob).Value = items;
+            var orderId = command.Parameters.Add("pOrderId", OracleDbType.Decimal);
+            orderId.Direction = ParameterDirection.Output;
+            command.ExecuteNonQuery();
+            var oracleOrderId = (OracleDecimal)orderId.Value;
+            return oracleOrderId.Value;
         }
 
         

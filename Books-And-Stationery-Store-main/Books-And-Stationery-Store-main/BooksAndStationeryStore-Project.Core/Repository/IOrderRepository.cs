@@ -11,7 +11,7 @@ namespace BooksAndStationeryStore_Project.Core.Repository
     {
         List<Order> GetAllOrders();
         Order GetOrderById(int id);
-        void CreateOrder(Order order);
+        decimal CreateOrder(Order order);
         void UpdateOrder(Order order);
         void DeleteOrder(int id);
         void UpdateOrderStatus(int id, string newStatus);

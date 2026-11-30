@@ -1,5 +1,6 @@
 ﻿using BooksAndStationeryStore_Project.Core.Models;
 using BooksAndStationeryStore_Project.Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using BooksAndStationeryStore_Project.Infra.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -24,12 +25,14 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public void CreateAuthor(Author author)
         {
             authorService.CreateAuthor(author);
         }
 
         [HttpPut]
+        [Authorize]
         [Route("Update/{id}")]
         public void UpdateAuthor(Author author)
         {
@@ -37,6 +40,7 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         }
 
         [HttpDelete]
+        [Authorize]
         [Route("Delete/{id}")]
         public void DeleteAuthor(int id)
         {

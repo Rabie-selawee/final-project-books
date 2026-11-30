@@ -11,6 +11,7 @@ namespace BooksAndStationeryStore_Project.Core.DTO
         public string? bTitle { get; set; }
         public string? aName { get; set; }
         public string? cName { get; set; }
+        public string? bIsbn { get; set; }
 
         public string? Title { get; set; }
         public decimal Price { get; set; }

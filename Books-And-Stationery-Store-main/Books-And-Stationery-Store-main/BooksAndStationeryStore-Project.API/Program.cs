@@ -50,13 +50,18 @@ builder.Services.AddAuthentication(options => {
 options.DefaultAuthenticateScheme =JwtBearerDefaults.AuthenticationScheme;
 options.DefaultChallengeScheme =JwtBearerDefaults.AuthenticationScheme;
 }).AddJwtBearer(options => {
+var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "BooksAndStationeryStore";
+var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "BooksAndStationeryStoreClient";
+var jwtSigningKey = builder.Configuration["Jwt:SigningKey"] ?? throw new InvalidOperationException("Jwt:SigningKey is missing.");
 options.TokenValidationParameters =new TokenValidationParameters
 {
     ValidateIssuer = true,
+    ValidIssuer = jwtIssuer,
     ValidateLifetime = true,
     ValidateAudience = true,
+    ValidAudience = jwtAudience,
     ValidateIssuerSigningKey = true,
-    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("MyTrainingJWTSecretKey2026Secure!"))        
+    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSigningKey))
 };
 });
 

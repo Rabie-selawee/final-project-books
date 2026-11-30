@@ -19,6 +19,7 @@ namespace BooksAndStationeryStore_Project.Core.Repository
         List<Product> GetProductsByAuthor(int authId);
 
         public List<Filter> Search(Filter filter);
+        List<Product> SearchProducts(ProductSearchFilter filter);
         Task<List<Product>> GetAllProductReviewsAsync();
     }
 }

@@ -1,6 +1,7 @@
 ﻿using BooksAndStationeryStore_Project.Core.DTO;
 using BooksAndStationeryStore_Project.Core.Models;
 using BooksAndStationeryStore_Project.Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -24,12 +25,14 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public void CreateProduct(Product product)
         {
             productService.CreateProduct(product);
         }
 
         [HttpPut]
+        [Authorize]
         [Route("Update/{id}")]
         public void UpdateProduct(Product product)
         {
@@ -37,6 +40,7 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         }
 
         [HttpDelete]
+        [Authorize]
         [Route("Delete/{id}")]
         public void DeleteProduct(int id)
         {
@@ -69,6 +73,14 @@ namespace BooksAndStationeryStore_Project.API.Controllers
         public List<Filter> Search([FromBody] Filter filter)
         {
             return productService.Search(filter);
+        }
+
+        [HttpPost("Filter")]
+        public ActionResult<List<Product>> FilterProducts([FromBody] ProductSearchFilter filter)
+        {
+            if (filter.MaxPrice is < 0) return BadRequest("MaxPrice must be non-negative.");
+            if (filter.PublicationYear is < 0) return BadRequest("PublicationYear must be non-negative.");
+            return Ok(productService.SearchProducts(filter));
         }
 
         [HttpGet]
