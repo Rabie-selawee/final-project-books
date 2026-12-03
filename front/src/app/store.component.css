@@ -1,0 +1,26 @@
+:host { display: block; }
+
+.notice-toast {
+  border: 1px solid rgba(255, 255, 255, .18);
+  min-width: 260px;
+  border-radius: 12px;
+  padding: 13px 21px;
+  text-align: center;
+  font-weight: 600;
+  animation: toast-in .22s ease-out, toast-out .25s ease-in 2.85s forwards;
+}
+
+.confirmation-card {
+  border: 1px solid #c8ddc8;
+  background: linear-gradient(145deg, #f1f8ef, #e6f1e4);
+  box-shadow: 0 18px 45px rgba(47, 118, 80, .12);
+}
+
+.confirmation-card .success-seal {
+  border: 2px solid #4c9a68;
+  background: #d8eedb;
+  color: #2f7650;
+  box-shadow: 0 0 0 7px #e3f3e4;
+}
+
+.confirmation-card .eyebrow { color: #3c8055; }

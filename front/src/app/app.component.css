@@ -1,0 +1,9 @@
+:host { display: block; min-height: 100vh; }
+
+.site-header { isolation: isolate; }
+.main-nav a:focus-visible,
+.header-actions a:focus-visible,
+.site-footer a:focus-visible {
+  outline: 2px solid #c79068;
+  outline-offset: 3px;
+}

@@ -1,0 +1,23 @@
+:host { display: block; }
+
+.admin-shell {
+  color: #364337;
+}
+
+.admin-content > .error-banner,
+.admin-content > .success-banner {
+  border-radius: 9px;
+  animation: admin-message-in .2s ease-out;
+}
+
+.admin-sidebar button:focus-visible,
+.admin-main button:focus-visible,
+.admin-main select:focus-visible {
+  outline: 2px solid #c79068;
+  outline-offset: 2px;
+}
+
+@keyframes admin-message-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

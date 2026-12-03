@@ -10,7 +10,8 @@ import { WishlistService } from './wishlist.service';
 
 @Component({
   selector: 'app-store', standalone: true, imports: [CommonModule, FormsModule, RouterLink],
-  templateUrl: './store.component.html'
+  templateUrl: './store.component.html',
+  styleUrl: './store.component.css'
 })
 export class StoreComponent implements OnInit, OnDestroy {
   readonly String = String;

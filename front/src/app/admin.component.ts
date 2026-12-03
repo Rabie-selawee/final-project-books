@@ -5,17 +5,17 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, finalize, forkJoin, interval, Observable, of, Subscription, timeout } from 'rxjs';
 import { Author, Category, Order, Product, Publisher, Review } from './models';
 import { StoreApiService } from './store-api.service';
+import { AdminAuthService } from './core/admin-auth.service';
 
-@Component({ selector: 'app-admin', standalone: true, imports: [CommonModule, FormsModule, RouterLink], templateUrl: './admin.component.html' })
+@Component({ selector: 'app-admin', standalone: true, imports: [CommonModule, FormsModule, RouterLink], templateUrl: './admin.component.html', styleUrl: './admin.component.css' })
 export class AdminComponent implements OnInit, OnDestroy {
   private readonly api = inject(StoreApiService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly auth = inject(AdminAuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   section = 'overview';
   authenticated = false;
-  username = '';
-  password = '';
   error = '';
   message = '';
   loginMessage = '';
@@ -36,29 +36,17 @@ export class AdminComponent implements OnInit, OnDestroy {
   private loginMessageTimer?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
-    this.authenticated = this.hasValidAdminToken();
+    this.authenticated = this.auth.isAuthenticatedAdmin();
+    if (!this.authenticated) {
+      void this.router.navigate(['/admin/login']);
+      return;
+    }
+    if (history.state?.['loginSuccess']) this.showLoginMessage('تم تسجيل الدخول إلى لوحة الإدارة بنجاح.');
     this.route.paramMap.subscribe(params => { this.section = params.get('section') ?? 'overview'; this.catalogSection(); });
-    if (this.authenticated) {
-      this.loadAll();
-      this.startAutoRefresh();
-    }
+    this.loadAll();
+    this.startAutoRefresh();
   }
-  private hasValidAdminToken(): boolean {
-    const token = localStorage.getItem('raff-admin-token');
-    if (!token) return false;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      if (payload.exp && payload.exp * 1000 <= Date.now()) {
-        localStorage.removeItem('raff-admin-token');
-        return false;
-      }
-    } catch {
-      localStorage.removeItem('raff-admin-token');
-      return false;
-    }
-    return true;
-  }
-  ngOnDestroy(): void { this.refreshTimer?.unsubscribe(); }
+  ngOnDestroy(): void { this.refreshTimer?.unsubscribe(); if (this.loginMessageTimer) clearTimeout(this.loginMessageTimer); }
   get pageTitle(): string {
     const names: Record<string, string> = { overview: 'نظرة عامة', products: 'إدارة المنتجات', orders: 'إدارة الطلبات', reviews: 'المراجعات', catalog: 'التصنيفات والموردون' };
     return names[this.section] ?? 'نظرة عامة';
@@ -84,44 +72,15 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
   private blankProduct(): Partial<Product> { return { title: '', description: '', coverImage: '', price: 0, stockQuantity: 0, isbn: '', publicationYear: undefined, productType: 'Book', categoryId: this.categories[0]?.categoryId ?? 1, authorId: null, publisherId: null, isFeatured: false, isNewArrival: false, isBestSeller: false }; }
 
-  useDemoCredentials(): void { this.username = 'adminesraa'; this.password = 'esraa123'; this.error = ''; this.showLoginMessage('تمت تعبئة بيانات الدخول التجريبية.'); }
 
-  login(): void {
-    if (!this.username.trim() || !this.password) {
-      this.error = 'يرجى إدخال اسم المستخدم وكلمة المرور أولًا.';
-      this.loginMessage = '';
-      return;
-    }
-    this.error = ''; this.loginMessage = ''; this.loading = true;
-    this.api.login(this.username.trim(), this.password).pipe(timeout({ first: 10000 })).subscribe({
-      next: token => {
-        if (!token || !String(token).trim()) {
-          this.error = 'لم يرجع الخادم رمز دخول صالحًا. تأكد من تشغيل الـAPI.';
-          this.loading = false;
-          this.changeDetector.detectChanges();
-          return;
-        }
-        localStorage.setItem('raff-admin-token', typeof token === 'string' ? token : JSON.stringify(token));
-        this.authenticated = true;
-        this.loading = false;
-        this.showLoginMessage('تم تسجيل الدخول إلى لوحة الإدارة بنجاح.');
-        this.changeDetector.detectChanges();
-        void this.router.navigate(['/admin']);
-        this.loadAll();
-        this.startAutoRefresh();
-      },
-      error: () => { this.error = 'اسم المستخدم أو كلمة المرور غير صحيحة، أو أن الـAPI لا يرد. حاول مرة ثانية.'; this.loading = false; this.loginMessage = ''; this.changeDetector.detectChanges(); }
-    });
-  }
   private showLoginMessage(message: string): void {
-    this.loginMessageTimer && clearTimeout(this.loginMessageTimer);
     this.loginMessage = message;
     this.loginMessageTimer = setTimeout(() => {
       this.loginMessage = '';
       this.changeDetector.detectChanges();
     }, 4500);
   }
-  logout(): void { localStorage.removeItem('raff-admin-token'); this.refreshTimer?.unsubscribe(); this.refreshTimer = undefined; this.refreshInFlight = false; this.loading = false; this.authenticated = false; this.loginMessage = ''; this.loginMessageTimer && clearTimeout(this.loginMessageTimer); void this.router.navigate(['/admin']); }
+  logout(): void { this.auth.logout(); this.refreshTimer?.unsubscribe(); this.refreshTimer = undefined; this.refreshInFlight = false; this.loading = false; this.authenticated = false; this.loginMessage = ''; this.loginMessageTimer && clearTimeout(this.loginMessageTimer); void this.router.navigate(['/admin/login']); }
   private startAutoRefresh(): void {
     this.refreshTimer?.unsubscribe();
     this.refreshTimer = interval(5000).subscribe(() => { if (this.authenticated) this.loadAll(true); });

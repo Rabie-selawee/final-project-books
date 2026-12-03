@@ -2,6 +2,7 @@ import { HttpInterceptorFn } from '@angular/common/http';
 
 export const authTokenInterceptor: HttpInterceptorFn = (request, next) => {
   if (typeof localStorage === 'undefined') return next(request);
+  if (/\/api\/Login\/?$/i.test(request.url)) return next(request);
 
   const stored = localStorage.getItem('raff-admin-token');
   if (!stored) return next(request);

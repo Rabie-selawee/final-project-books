@@ -1,0 +1,50 @@
+<section class="admin-login-page wrap" dir="rtl">
+  <a class="admin-back" routerLink="/">← العودة للمتجر</a>
+
+  <div class="admin-login-card">
+    <div class="admin-login-brand">
+      <span class="brand-mark">ر</span>
+      <span>رَفّ<small>مساحة الإدارة</small></span>
+    </div>
+
+    <span class="eyebrow">أهلًا بك مجددًا</span>
+    <h1>دخول <em>الإدارة</em></h1>
+    <p class="login-intro">سجّل الدخول لإدارة منتجات رَفّ وطلباته.</p>
+
+    <button class="demo-login-fill" type="button" (click)="fillDemoCredentials()" [disabled]="loading">
+      تعبئة بيانات الدخول التجريبية
+    </button>
+
+    <div class="login-alert login-alert-info" *ngIf="infoMessage" role="status" aria-live="polite">
+      {{ infoMessage }}
+    </div>
+    <div class="login-alert login-alert-error" *ngIf="errorMessage" role="alert" aria-live="assertive">
+      {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="admin-username">اسم المستخدم
+        <input id="admin-username" type="text" formControlName="username" autocomplete="username"
+          [class.invalid-field]="form.controls.username.touched && form.controls.username.invalid">
+      </label>
+      <small class="field-error" *ngIf="form.controls.username.touched && form.controls.username.hasError('required')">
+        أدخل اسم المستخدم.
+      </small>
+
+      <label for="admin-password">كلمة المرور
+        <input id="admin-password" type="password" formControlName="password" autocomplete="current-password"
+          [class.invalid-field]="form.controls.password.touched && form.controls.password.invalid">
+      </label>
+      <small class="field-error" *ngIf="form.controls.password.touched && form.controls.password.hasError('required')">
+        أدخل كلمة المرور.
+      </small>
+
+      <button class="btn btn-dark full-btn" type="submit" [disabled]="loading">
+        <span class="login-spinner" *ngIf="loading" aria-hidden="true"></span>
+        {{ loading ? 'جارٍ التحقق…' : 'دخول إلى لوحة الإدارة ←' }}
+      </button>
+    </form>
+
+    <small class="login-note">تُتحقق بيانات الدخول والصلاحية عبر واجهة المشروع البرمجية.</small>
+  </div>
+</section>
